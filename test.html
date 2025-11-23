@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download</title>
+  <style>
+    body {
+      background: #000;
+      margin: 0;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+// -----------------------------------------------
+// Datei, die automatisch heruntergeladen werden soll
+// -----------------------------------------------
+const FILE_PATH = "A:/Bilder/Katze.jpg"; 
+// -----------------------------------------------
+
+// Datei als Blob laden und dann Download erzwingen
+async function forceDownload(path) {
+    try {
+        // Lokale Datei laden
+        const fileURL = "file:///" + path.replace(/\\/g, "/");
+        const response = await fetch(fileURL);
+
+        if (!response.ok) throw new Error("Kann Datei nicht laden.");
+
+        const blob = await response.blob();
+
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+
+        a.href = url;
+        a.download = path.split(/[/\\]/).pop(); // Dateiname
+        document.body.appendChild(a);
+        a.click();
+
+        a.remove();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        console.error(err);
+        alert("Fehler: Datei konnte nicht heruntergeladen werden.");
+    }
+}
+
+// Sofort beim Öffnen starten
+window.onload = () => {
+    forceDownload(FILE_PATH);
+};
+</script>
+
+</body>
+</html>
